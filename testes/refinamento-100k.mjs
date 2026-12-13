@@ -1,0 +1,4 @@
+import * as m from '../PROGRAMA/web/refinamento.js';
+import * as v from '../PROGRAMA/web/volume.js';
+export function bateria(m,v,n=100000){const counts=[0,0,0,0,0];const plano=v.planejar({lado:40,altura:40});const l=v.simularAlvos(plano,[[1,1,1]]);for(let i=0;i<n;i++){const k=i%5,divisoes=2+i%3;const p={p:[-5,-5,-5],estado:k===1?'desconhecido':'hipotese'};const pontos=[p];if(k===2)pontos.push({...p});if(k===3)pontos.push({p:[5,-5,-5],estado:'hipotese'});if(k===4)p.p=[100,0,0];let ok=false;try{const x=m.refinarVolume(plano,l,{pontos,fatos:[],validacao_fisica:false},{passo:10,divisoes,maxPontos:divisoes**3});ok=![2,4].includes(k)&&x.pontos.length===(k===1?0:divisoes**3)&&x.refinamento.limitado===(k===3)&&x.fatos.length===0&&x.pontos.every(t=>t.p.every(z=>z>=-10&&z<=0));}catch(e){ok=[2,4].includes(k)&&e instanceof RangeError;}if(!ok)throw Error('Falha '+i);counts[k]++;}return counts;}
+console.log(bateria(m,v));
