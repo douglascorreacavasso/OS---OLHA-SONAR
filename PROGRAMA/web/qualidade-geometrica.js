@@ -28,3 +28,26 @@ export function verificarVolume(resultado,referencia,tolerancia_mm){
  if(resultado?.validacao_fisica!==false||!Array.isArray(resultado.pontos)||!Array.isArray(resultado.fatos)||resultado.fatos.length)throw RangeError('Resultado incompatível');
  return compararAmostras(referencia,resultado.pontos.filter(p=>p.estado==='hipotese').map(p=>p.p),tolerancia_mm);
 }
+
+// SAT triangular: contato ou sobreposição são candidatos, não prova de interpenetração.
+// Triângulos adjacentes por índice ficam fora desta prova; não altera a malha.
+export function contatosMalha(vertices,faces,{tolerancia_mm=1e-7}={}){
+ if(!Number.isFinite(tolerancia_mm)||tolerancia_mm<=0)throw RangeError('Tolerância inválida');
+ const audit=auditarMalha(vertices,faces);
+ if(faces.length>2000)throw RangeError('Limite de 2000 faces para comparação direta');
+ const skip=new Set([...audit.invalidas,...audit.degeneradas,...audit.duplicadas]);
+ const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+ const tri=faces.map((f,i)=>skip.has(i)?null:f.map(j=>vertices[j]));
+ const pairs=[];let adjacentes=0,comparados=0;
+ for(let i=0;i<tri.length;i++)for(let j=i+1;j<tri.length;j++){
+ const a=tri[i],b=tri[j];if(!a||!b)continue;
+ if(faces[i].some(k=>faces[j].includes(k))){adjacentes++;continue;}
+ comparados++;
+ const ea=a.map((p,k)=>sub(a[(k+1)%3],p)),eb=b.map((p,k)=>sub(b[(k+1)%3],p));
+ const na=cross(ea[0],ea[1]),nb=cross(eb[0],eb[1]);
+ const axes=[na,nb,...ea.flatMap(u=>eb.map(v=>cross(u,v))),...ea.map(u=>cross(na,u)),...eb.map(u=>cross(nb,u))];
+ const separa=axes.some(axis=>{const len=norm(axis);if(len===0||!Number.isFinite(len))return false;const u=axis.map(x=>x/len),pa=a.map(p=>dot(sub(p,a[0]),u)),pb=b.map(p=>dot(sub(p,a[0]),u));return Math.max(...pa)<Math.min(...pb)-tolerancia_mm||Math.max(...pb)<Math.min(...pa)-tolerancia_mm;});
+ if(!separa){const coplanar=b.every(p=>Math.abs(dot(sub(p,a[0]),na)/norm(na))<=tolerancia_mm)&&a.every(p=>Math.abs(dot(sub(p,b[0]),nb)/norm(nb))<=tolerancia_mm);pairs.push({faces:[i,j],tipo:coplanar?'contato_coplanar_possivel':'cruzamento_ou_contato_possivel'});}
+ }
+ return {pares:pairs,comparados,adjacentes_nao_avaliados:adjacentes,faces_excluidas:skip.size,validacao_fisica:false,interpenetracao:'candidatos_nao_confirmados'};
+}
