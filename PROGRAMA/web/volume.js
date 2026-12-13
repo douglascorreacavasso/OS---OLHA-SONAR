@@ -14,7 +14,7 @@ export function grade({lado=100,altura=100,passo=5}={}){
 }
 export function simularAlvos(plano,alvos){
  if(!Array.isArray(alvos)||alvos.length>64||alvos.some(p=>!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)))throw RangeError('Alvos inválidos');
- return plano.matriz.map(c=>({tx:c.tx,rx:c.rx,ecos:alvos.map(p=>tempo(c,p,plano.temperatura)).sort((a,b)=>a-b),origem:'simulado'}));
+ return plano.matriz.map(c=>({tx:c.tx,rx:c.rx,ecos:alvos.map(p=>tempo(c,p,plano.temperatura)).filter(t=>t>0).sort((a,b)=>a-b),origem:'simulado'}));
 }
 export function avaliar(plano,leituras,voxels,{tolerancia_s=2e-6,minTrajetorias=3}={}){
  if(!Array.isArray(leituras)||!Array.isArray(voxels)||voxels.length>100000||!Number.isFinite(tolerancia_s)||tolerancia_s<=0||!Number.isInteger(minTrajetorias)||minTrajetorias<2)throw RangeError('Parâmetros inválidos');
@@ -27,12 +27,13 @@ export function avaliar(plano,leituras,voxels,{tolerancia_s=2e-6,minTrajetorias=
  const par=JSON.stringify([l.tx,l.rx].sort());if(!grupos.has(par))grupos.set(par,[]);grupos.get(par).push({c,ecos:l.ecos});
  }
  if(new Set(leituras.map(l=>l.origem)).size>1||voxels.length*(ecosTotal+leituras.length)>20000000)throw RangeError('Mistura de origem ou limite de operações');
+ if(voxels.some(p=>!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)))throw RangeError('Voxel inválido');
  const pontos=voxels.map(p=>{
  let apoio=0;const emissores=new Set();
  for(const ls of grupos.values()){if(ls.some(({c,ecos})=>{const esperado=tempo(c,p,plano.temperatura);return ecos.some(e=>Math.abs(e-esperado)<=tolerancia_s);})){apoio++;emissores.add(ls[0].c.tx);emissores.add(ls[0].c.rx);}}
  return {p:[...p],apoio,participantes:emissores.size,estado:apoio>=minTrajetorias&&emissores.size>=3?'hipotese':'desconhecido'};
  });
- return {origem:leituras[0]?.origem??'sem_dados',validacao_fisica:false,fatos:[],pontos,canaisRecebidos:vistos.size,trajetorias:grupos.size,cobertura_superficie:null,camadas:'desconhecido'};
+ return {origem:leituras[0]?.origem??'sem_dados',validacao_fisica:false,fatos:[],pontos,canaisRecebidos:vistos.size,trajetorias:grupos.size,cobertura_superficie:null,ambiguidade_altura:plano.sensores.every(s=>s.p[2]===plano.sensores[0].p[2]),camadas:'desconhecido'};
 }
 export function registrarEtapa(historico,{id,resultado,nota=''}){
  if(!Array.isArray(historico)||historico.length>=1000||typeof id!=='string'||!id.trim()||historico.some(e=>e.id===id)||resultado?.validacao_fisica!==false||typeof nota!=='string'||nota.length>2000)throw RangeError('Etapa inválida');
