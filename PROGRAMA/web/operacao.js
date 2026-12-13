@@ -29,15 +29,17 @@ export function ply(s){
 
 import {analisarVincos} from './vincos.js';
 import {superficieProjetada} from './superficie-projetada.js';
+import {analisarVibracao} from './vibracao.js';
 import {refinarVolume} from './refinamento.js';
 import {malhaCandidata} from './malha-candidata.js';
-export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false,projecao=null,refinamento=null}={}){
+export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false,projecao=null,refinamento=null,vibracao=null}={}){
  if((alvos===undefined)===(leituras===undefined))throw RangeError('Escolha simulação ou importação');
  const plano=planejar(config),voxels=grade({lado:plano.lado,altura:plano.altura,passo});
  const dados=alvos!==undefined?simularAlvos(plano,alvos):leituras;
  if(alvos===undefined&&(!Array.isArray(dados)||dados.some(l=>l?.origem!=='importado')))throw RangeError('Importação exige origem importado');
  const resultado=avaliar(plano,dados,voxels,opcoes);
  const registro={...resultado,geometria:{lado:plano.lado,altura:plano.altura,sensores:plano.sensores,temperatura:plano.temperatura,passo_solicitado_mm:passo},leituras:dados};
+ if(vibracao!==null){if(vibracao.origem!==resultado.origem)throw RangeError('Origem vibracional incompatível');const analise=analisarVibracao(vibracao.amostras,{taxaHz:vibracao.taxaHz});registro.vibracao={origem:vibracao.origem,amostras:[...vibracao.amostras],taxaHz:vibracao.taxaHz,analise};}
  const dimensoes={lado:plano.lado,altura:plano.altura,passo};
  const refinado=refinamento===null?null:refinarVolume(plano,dados,resultado,{...refinamento,passo,opcoes});
  if(refinado)registro.refinado=refinado;
@@ -57,3 +59,5 @@ export {analisarVincos,compararDobras} from './vincos.js';
 export {superficieProjetada};
 
 export {refinarVolume};
+
+export {analisarVibracao,compararVibracao} from './vibracao.js';
