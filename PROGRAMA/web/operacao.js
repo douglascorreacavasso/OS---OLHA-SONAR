@@ -1,9 +1,11 @@
 import {CENAS,varredura,lerLinha} from './simulador.js';
 import {ajustarDistancia,corrigirDistancia,validarDistancia} from './calibracao.js';
 import {criarSessao,ingerir,analisarEnvelope,corrigirHumano,exportar} from './sessao.js';
+import {planejar,grade,simularAlvos,avaliar,registrarEtapa} from './volume.js';
 export function processar(linhas,{origem='importado',perfil='E0',calibracao=null,id='sessao'}={}){
  if(!Array.isArray(linhas)||linhas.length>100000)throw new RangeError('Limite de quadros');
  const s=criarSessao({id,origem,perfil});
+ if(calibracao) corrigirDistancia(0,calibracao);
  for(const l of linhas)ingerir(s,l,lerLinha,calibracao,corrigirDistancia);
  return s;
 }
@@ -23,4 +25,13 @@ export function pacote(s){return {...exportar(s),id:s.id,perfil:s.perfil,quadros
 export {corrigirHumano};
 export function ply(s){
  return ['ply','format ascii 1.0','comment experimental 2D hypotheses; units mm; origin '+s.origem,'element vertex '+s.pontos.length,'property float x','property float y','property float z','end_header',...s.pontos.map(p=>[p.x,p.y,p.z].join(' '))].join('\n')+'\n';
+}
+
+export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume'}={}){
+ if((alvos===undefined)===(leituras===undefined))throw RangeError('Escolha simulação ou importação');
+ const plano=planejar(config),voxels=grade({lado:plano.lado,altura:plano.altura,passo});
+ const dados=alvos!==undefined?simularAlvos(plano,alvos):leituras;
+ if(alvos===undefined&&(!Array.isArray(dados)||dados.some(l=>l?.origem!=='importado')))throw RangeError('Importação exige origem importado');
+ const resultado=avaliar(plano,dados,voxels,opcoes);
+ return {plano,resultado,historico:registrarEtapa(historico,{id,resultado}),leituras:dados};
 }
