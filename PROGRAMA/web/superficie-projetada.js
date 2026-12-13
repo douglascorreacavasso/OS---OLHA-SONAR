@@ -1,10 +1,10 @@
 import {auditarMalha} from './qualidade-geometrica.js';
 // Reconstrução experimental por coluna em eixo escolhido explicitamente.
 // Uma coluna com múltiplos candidatos é ambígua: não selecionar camada por conveniência.
-export function superficieProjetada(resultado,{lado,altura,passo,eixo=2,maxInclinacao=60}={}){
- if(resultado?.validacao_fisica!==false||!Array.isArray(resultado.fatos)||resultado.fatos.length||!Array.isArray(resultado.pontos)||resultado.pontos.length>100000||![lado,altura,passo].every(x=>Number.isFinite(x)&&x>0)||![0,1,2].includes(eixo)||!Number.isFinite(maxInclinacao)||maxInclinacao<=0||maxInclinacao>=90)throw RangeError('Configuração inválida');
- const sizes=[lado,lado,altura],ns=sizes.map(s=>Math.ceil(s/passo)),ds=sizes.map((s,i)=>s/ns[i]);
- if(ns.reduce((a,b)=>a*b,1)>100000||ds.some(d=>!Number.isFinite(d)||d<=0))throw RangeError('Grade excessiva');
+export function superficieProjetada(resultado,{lado,altura,passo,eixo=2,maxInclinacao=60,divisoes=1}={}){
+ if(resultado?.validacao_fisica!==false||!Array.isArray(resultado.fatos)||resultado.fatos.length||!Array.isArray(resultado.pontos)||resultado.pontos.length>100000||![1,2,3,4].includes(divisoes)||![lado,altura,passo].every(x=>Number.isFinite(x)&&x>0)||![0,1,2].includes(eixo)||!Number.isFinite(maxInclinacao)||maxInclinacao<=0||maxInclinacao>=90)throw RangeError('Configuração inválida');
+ const sizes=[lado,lado,altura],ns=sizes.map(s=>Math.ceil(s/passo)*divisoes),ds=sizes.map((s,i)=>s/ns[i]);
+ if(ns.reduce((a,b)=>a*b,1)>6400000||ds.some(d=>!Number.isFinite(d)||d<=0))throw RangeError('Grade excessiva');
  const [u,v]=[0,1,2].filter(i=>i!==eixo),cols=new Map(),seen=new Set(),vertices=[],faces=[];
  for(const t of resultado.pontos){
  if(!Array.isArray(t?.p)||t.p.length!==3||!t.p.every(Number.isFinite)||!['hipotese','desconhecido'].includes(t.estado))throw RangeError('Voxel inválido');
