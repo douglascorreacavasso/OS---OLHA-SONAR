@@ -1,0 +1,3 @@
+import * as m from '../PROGRAMA/web/qualidade-geometrica.js';
+export function bateria(m,n=100000){let counts=[0,0,0,0,0];for(let i=0;i<n;i++){let x=(i%101)*.1,y=(i%97)*.1,z=(i%89)*.1,s=1+(i%13)*.1;const t=p=>p.map((v,k)=>v*s+[x,y,z][k]);const a=[[0,0,0],[2,0,0],[0,2,0]];const cases=[[[.3,.3,0],[.7,.3,0],[.3,.7,0]],[[3,3,0],[4,3,0],[3,4,0]],[[.5,.5,-1],[.5,.5,1],[.5,1.2,0]],[[0,0,1],[2,0,1],[0,2,1]],[[2,0,0],[3,0,0],[2,1,0]]];const k=i%5;const q=m.contatosMalha([...a,...cases[k]].map(t),[[0,1,2],[3,4,5]]);if(q.pares.length!==([0,2,4].includes(k)?1:0)||q.validacao_fisica!==false)throw Error('Falha '+i);counts[k]++;}return counts;}
+console.log(bateria(m));
