@@ -37,4 +37,4 @@ export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},histor
  return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados};
 }
 
-export {auditarMalha,compararAmostras,verificarVolume} from './qualidade-geometrica.js';
+export {auditarMalha,compararAmostras,verificarVolume,contatosMalha} from './qualidade-geometrica.js';
