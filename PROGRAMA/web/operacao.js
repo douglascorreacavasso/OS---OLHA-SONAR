@@ -43,7 +43,9 @@ export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},histor
  if(refinado)registro.refinado=refinado;
  const malha=gerarMalha?(projecao===null?malhaCandidata(resultado,dimensoes):superficieProjetada(resultado,{...projecao,...dimensoes})):null;
  if(malha){malha.vincos=analisarVincos(malha);registro.malha=malha;}
- return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados,...(malha?{malha}:{}),...(refinado?{refinado}:{})};
+ const malhaRefinada=gerarMalha&&refinado?(projecao===null?malhaCandidata(refinado,{...dimensoes,divisoes:refinado.refinamento.divisoes}):superficieProjetada(refinado,{...projecao,...dimensoes,divisoes:refinado.refinamento.divisoes})):null;
+ if(malhaRefinada){malhaRefinada.vincos=analisarVincos(malhaRefinada);registro.malhaRefinada=malhaRefinada;}
+ return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados,...(malha?{malha}:{}),...(refinado?{refinado}:{}),...(malhaRefinada?{malhaRefinada}:{})};
 }
 
 export {auditarMalha,compararAmostras,verificarVolume,contatosMalha} from './qualidade-geometrica.js';
