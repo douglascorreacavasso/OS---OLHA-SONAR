@@ -1,9 +1,9 @@
 import {auditarMalha} from './qualidade-geometrica.js';
 // Patches triangulares locais sobre grade regular. Não fechar buracos nem unir camadas automaticamente.
-export function malhaCandidata(resultado,{lado,altura,passo}){
- if(resultado?.validacao_fisica!==false||!Array.isArray(resultado.fatos)||resultado.fatos.length||!Array.isArray(resultado.pontos)||resultado.pontos.length>100000||![lado,altura,passo].every(x=>Number.isFinite(x)&&x>0))throw RangeError('Volume inválido');
- const nx=Math.ceil(lado/passo),nz=Math.ceil(altura/passo),dx=lado/nx,dz=altura/nz;
- if(nx*nx*nz>100000||dx<=0||dz<=0)throw RangeError('Grade excessiva');
+export function malhaCandidata(resultado,{lado,altura,passo,divisoes=1}){
+ if(resultado?.validacao_fisica!==false||!Array.isArray(resultado.fatos)||resultado.fatos.length||!Array.isArray(resultado.pontos)||resultado.pontos.length>100000||![1,2,3,4].includes(divisoes)||![lado,altura,passo].every(x=>Number.isFinite(x)&&x>0))throw RangeError('Volume inválido');
+ const nx=Math.ceil(lado/passo)*divisoes,nz=Math.ceil(altura/passo)*divisoes,dx=lado/nx,dz=altura/nz;
+ if(nx*nx*nz>6400000||dx<=0||dz<=0)throw RangeError('Grade excessiva');
  const vertices=[],map=new Map(),seen=new Set(),faces=[],ambiguos=[];
  const key=(i,j,k)=>i+','+j+','+k;
  for(const v of resultado.pontos){
