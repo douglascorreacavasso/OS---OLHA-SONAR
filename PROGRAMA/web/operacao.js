@@ -27,14 +27,19 @@ export function ply(s){
  return ['ply','format ascii 1.0','comment experimental 2D hypotheses; units mm; origin '+s.origem,'element vertex '+s.pontos.length,'property float x','property float y','property float z','end_header',...s.pontos.map(p=>[p.x,p.y,p.z].join(' '))].join('\n')+'\n';
 }
 
-export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume'}={}){
+import {malhaCandidata} from './malha-candidata.js';
+export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false}={}){
  if((alvos===undefined)===(leituras===undefined))throw RangeError('Escolha simulação ou importação');
  const plano=planejar(config),voxels=grade({lado:plano.lado,altura:plano.altura,passo});
  const dados=alvos!==undefined?simularAlvos(plano,alvos):leituras;
  if(alvos===undefined&&(!Array.isArray(dados)||dados.some(l=>l?.origem!=='importado')))throw RangeError('Importação exige origem importado');
  const resultado=avaliar(plano,dados,voxels,opcoes);
  const registro={...resultado,geometria:{lado:plano.lado,altura:plano.altura,sensores:plano.sensores,temperatura:plano.temperatura,passo_solicitado_mm:passo},leituras:dados};
- return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados};
+ const malha=gerarMalha?malhaCandidata(resultado,{lado:plano.lado,altura:plano.altura,passo}):null;
+ if(malha)registro.malha=malha;
+ return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados,...(malha?{malha}:{})};
 }
 
 export {auditarMalha,compararAmostras,verificarVolume,contatosMalha} from './qualidade-geometrica.js';
+
+export {malhaCandidata};
