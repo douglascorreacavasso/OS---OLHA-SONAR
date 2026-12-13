@@ -29,8 +29,9 @@ export function ply(s){
 
 import {analisarVincos} from './vincos.js';
 import {superficieProjetada} from './superficie-projetada.js';
+import {refinarVolume} from './refinamento.js';
 import {malhaCandidata} from './malha-candidata.js';
-export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false,projecao=null}={}){
+export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false,projecao=null,refinamento=null}={}){
  if((alvos===undefined)===(leituras===undefined))throw RangeError('Escolha simulação ou importação');
  const plano=planejar(config),voxels=grade({lado:plano.lado,altura:plano.altura,passo});
  const dados=alvos!==undefined?simularAlvos(plano,alvos):leituras;
@@ -38,9 +39,11 @@ export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},histor
  const resultado=avaliar(plano,dados,voxels,opcoes);
  const registro={...resultado,geometria:{lado:plano.lado,altura:plano.altura,sensores:plano.sensores,temperatura:plano.temperatura,passo_solicitado_mm:passo},leituras:dados};
  const dimensoes={lado:plano.lado,altura:plano.altura,passo};
+ const refinado=refinamento===null?null:refinarVolume(plano,dados,resultado,{...refinamento,passo,opcoes});
+ if(refinado)registro.refinado=refinado;
  const malha=gerarMalha?(projecao===null?malhaCandidata(resultado,dimensoes):superficieProjetada(resultado,{...projecao,...dimensoes})):null;
  if(malha){malha.vincos=analisarVincos(malha);registro.malha=malha;}
- return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados,...(malha?{malha}:{})};
+ return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados,...(malha?{malha}:{}),...(refinado?{refinado}:{})};
 }
 
 export {auditarMalha,compararAmostras,verificarVolume,contatosMalha} from './qualidade-geometrica.js';
@@ -50,3 +53,5 @@ export {malhaCandidata};
 export {analisarVincos,compararDobras} from './vincos.js';
 
 export {superficieProjetada};
+
+export {refinarVolume};
