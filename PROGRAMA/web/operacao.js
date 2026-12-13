@@ -33,5 +33,6 @@ export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},histor
  const dados=alvos!==undefined?simularAlvos(plano,alvos):leituras;
  if(alvos===undefined&&(!Array.isArray(dados)||dados.some(l=>l?.origem!=='importado')))throw RangeError('Importação exige origem importado');
  const resultado=avaliar(plano,dados,voxels,opcoes);
- return {plano,resultado,historico:registrarEtapa(historico,{id,resultado}),leituras:dados};
+ const registro={...resultado,geometria:{lado:plano.lado,altura:plano.altura,sensores:plano.sensores,temperatura:plano.temperatura,passo_solicitado_mm:passo},leituras:dados};
+ return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados};
 }
