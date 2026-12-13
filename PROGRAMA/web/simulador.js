@@ -89,6 +89,7 @@ export function pulso(cena, panDeg, {erros = ERROS_PADRAO, feixe = 15, alcance =
   const vale = ecos.filter(e => e.forca > limiar).sort((a, b) => a.d - b.d)[0];
   let dist = -1;
   if (vale && r() > .03) dist = Math.round((vale.d * erros.ganho + erros.offset_mm + gauss(r) * 2.5) * (somVel(erros.temp_c) / somVel(20)));
+  if(!Number.isFinite(dist)||dist<0)dist=-1;
   return {dist, env, ecos};
 }
 
@@ -102,6 +103,7 @@ export function varredura(cena, {de = 0, ate = 180, passo = 2, tilt = 0, equip =
   const total = Math.floor((ate - de) / passo + 1e-10) + 1;
   if (total > 10001 || !Number.isSafeInteger(seq0 + total - 1))
     throw new RangeError('Varredura excede o limite de amostras ou sequência');
+  if(!erros||![erros.offset_mm,erros.ganho,erros.servo_deg,erros.temp_c].every(Number.isFinite)||erros.ganho<=0||somVel(erros.temp_c)<=0)throw new RangeError('Perfil de erros inválido');
   const S = superficies(cena), linhas = [];
   let seq = seq0;
   for (let i = 0; i < total; i++) {
