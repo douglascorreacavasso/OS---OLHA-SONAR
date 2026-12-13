@@ -18,8 +18,9 @@ function grupos(amostras) {
   return [...mapa].map(([ref,xs])=>{
     const validos=xs.filter(x=>x>=0);
     if(validos.length<3)throw new RangeError('Cada referência precisa de três ecos válidos');
-    return {ref,med:mediana(validos),n:xs.length,validos:validos.length,
-      mad_mm:mediana(validos.map(x=>Math.abs(x-mediana(validos))))};
+    const med=mediana(validos);
+    return {ref,med,n:xs.length,validos:validos.length,
+      mad_mm:mediana(validos.map(x=>Math.abs(x-med)))};
   }).sort((a,b)=>a.ref-b.ref);
 }
 export function ajustarDistancia(amostras) {
