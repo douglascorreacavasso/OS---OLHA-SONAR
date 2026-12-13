@@ -28,15 +28,17 @@ export function ply(s){
 }
 
 import {analisarVincos} from './vincos.js';
+import {superficieProjetada} from './superficie-projetada.js';
 import {malhaCandidata} from './malha-candidata.js';
-export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false}={}){
+export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false,projecao=null}={}){
  if((alvos===undefined)===(leituras===undefined))throw RangeError('Escolha simulação ou importação');
  const plano=planejar(config),voxels=grade({lado:plano.lado,altura:plano.altura,passo});
  const dados=alvos!==undefined?simularAlvos(plano,alvos):leituras;
  if(alvos===undefined&&(!Array.isArray(dados)||dados.some(l=>l?.origem!=='importado')))throw RangeError('Importação exige origem importado');
  const resultado=avaliar(plano,dados,voxels,opcoes);
  const registro={...resultado,geometria:{lado:plano.lado,altura:plano.altura,sensores:plano.sensores,temperatura:plano.temperatura,passo_solicitado_mm:passo},leituras:dados};
- const malha=gerarMalha?malhaCandidata(resultado,{lado:plano.lado,altura:plano.altura,passo}):null;
+ const dimensoes={lado:plano.lado,altura:plano.altura,passo};
+ const malha=gerarMalha?(projecao===null?malhaCandidata(resultado,dimensoes):superficieProjetada(resultado,{...projecao,...dimensoes})):null;
  if(malha){malha.vincos=analisarVincos(malha);registro.malha=malha;}
  return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados,...(malha?{malha}:{})};
 }
@@ -46,3 +48,5 @@ export {auditarMalha,compararAmostras,verificarVolume,contatosMalha} from './qua
 export {malhaCandidata};
 
 export {analisarVincos,compararDobras} from './vincos.js';
+
+export {superficieProjetada};
