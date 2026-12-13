@@ -1,0 +1,91 @@
+/* OS · Olha Sonar — visual próprio por cima da moldura comum (Claude, 16/11/2026).
+   Ideia: painel de sonar de bancada. Fundo de água funda, fósforo ciano, cantos de mira, números em fonte mono. */
+:root{--a:#0284c7;--a2:#2dd4bf;--fundo1:#020b14;--fundo2:#05263a;--txt:#e6f4fb;--sub:#8fb3c6;--vidro:rgba(4,40,62,.42);--borda:rgba(125,211,252,.16);
+ --ok:#4ade80;--av:#fbbf24;--ruim:#f87171;--mono:'Cascadia Mono','Consolas',monospace}
+body{background:
+ radial-gradient(900px 520px at 50% 118%,rgba(2,132,199,.35),transparent 70%),
+ radial-gradient(700px 500px at 0% 0%,rgba(45,212,191,.12),transparent 60%),
+ repeating-linear-gradient(0deg,rgba(125,211,252,.025) 0 1px,transparent 1px 4px),
+ linear-gradient(160deg,var(--fundo1),var(--fundo2))}
+a{color:inherit;text-decoration:none}
+.titulo{background:rgba(1,10,18,.78)}
+.titulo .app{background:linear-gradient(135deg,var(--a),var(--a2))}
+.titulo .proj{margin-left:14px;padding:2px 9px;border-radius:6px;background:rgba(2,132,199,.18);color:#bae6fd;font-size:11.5px}
+.titulo .emis{margin-left:10px;padding:2px 9px;border-radius:6px;font-size:11.5px;background:rgba(251,191,36,.14);color:#fde68a;border:1px solid rgba(251,191,36,.35)}
+.titulo .emis.off{background:rgba(255,255,255,.05);color:var(--sub);border-color:var(--borda)}
+.fita{background:rgba(2,24,38,.55);gap:2px;padding:0 10px}
+.fita .b{padding:7px 9px;font-size:12.5px;cursor:pointer}
+.fita .b:hover{background:rgba(125,211,252,.08);color:#fff}
+.fita .b.on{background:rgba(2,132,199,.22);box-shadow:inset 0 -2px 0 var(--a2)}
+.vidro{background:var(--vidro);border-color:var(--borda);border-radius:10px;position:relative;
+ box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(186,230,253,.06)}
+/* cantos de mira */
+.mira::before,.mira::after{content:'';position:absolute;width:14px;height:14px;border:2px solid var(--a2);opacity:.55;pointer-events:none}
+.mira::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.mira::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.painel{padding:12px 13px}
+.painel h3{color:#7dd3fc;font-size:11.5px}
+.ferr{cursor:pointer}.ferr:hover{background:rgba(125,211,252,.08);color:#fff}
+.ferr.on{background:rgba(2,132,199,.28);color:#fff;box-shadow:inset 2px 0 0 var(--a2)}
+.ferr .k{font-size:9px;opacity:.6;font-family:var(--mono)}
+.btn{background:linear-gradient(135deg,#0369a1,var(--a) 55%,#0891b2);cursor:pointer}
+.btn.s{background:rgba(125,211,252,.07)}
+.btn.perigo{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+.btn.mini{padding:5px 9px;font-size:11.5px;border-radius:8px}
+.mono,.num{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+.pill{background:rgba(2,132,199,.14);border-color:rgba(125,211,252,.22)}
+.pill.ok{background:rgba(74,222,128,.13);border-color:rgba(74,222,128,.4);color:#bbf7d0}
+.pill.av{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.4);color:#fde68a}
+.pill.ruim{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.45);color:#fecaca}
+.pill.cinza{color:var(--sub)}
+.lin{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:8px}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grade3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cartao{padding:11px 12px;border-radius:9px;background:rgba(2,20,32,.55);border:1px solid var(--borda)}
+.cartao h4{font-size:13px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.cartao p,.sub{font-size:12px;color:var(--sub);line-height:1.45}
+.grande{font-size:26px;font-weight:700;font-family:var(--mono)}
+.frase{font-size:19px;font-weight:600;line-height:1.35}
+.frase em{font-style:normal;color:var(--a2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}.kv b{color:var(--sub);font-weight:500}
+.barra{height:7px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--a2))}
+.tela-vista{position:relative;border-radius:8px;overflow:hidden;background:#01070d;border:1px solid var(--borda)}
+.tela-vista .rot{position:absolute;left:8px;top:6px;font-size:11px;color:#bae6fd;background:rgba(1,10,18,.7);padding:2px 7px;border-radius:5px;font-family:var(--mono)}
+.tela-vista .acoes{position:absolute;right:6px;top:5px;display:flex;gap:4px}
+.tela-vista .acoes span{font-size:10.5px;padding:2px 6px;border-radius:5px;background:rgba(1,10,18,.75);color:var(--sub);border:1px solid var(--borda);cursor:pointer}
+.tela-vista .pe{position:absolute;left:8px;bottom:6px;right:8px;font-size:10.5px;color:var(--sub);font-family:var(--mono);display:flex;justify-content:space-between}
+canvas{display:block}
+table td,table th{border-bottom-color:rgba(125,211,252,.1)}
+table th{font-size:11.5px}
+tr.on td{background:rgba(2,132,199,.14)}
+.lista-v{font-size:11.5px}
+.lista-v .it{display:grid;grid-template-columns:30px 1fr 46px 14px;gap:6px;align-items:center;padding:3px 4px;border-bottom:1px solid rgba(125,211,252,.07)}
+.lista-v .it .n{font-family:var(--mono);color:var(--sub)}
+.lista-v .it .ms{font-family:var(--mono);color:var(--sub);text-align:right}
+.ponto{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.ponto.av{background:var(--av)}.ponto.ruim{background:var(--ruim)}.ponto.cinza{background:#475569}.ponto.azul{background:var(--a2)}
+.aviso{padding:9px 11px;border-radius:9px;font-size:12px;line-height:1.45;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.3);color:#fde68a}
+.aviso.ok{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.3);color:#bbf7d0}
+.aviso.ruim{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.35);color:#fecaca}
+.passos{counter-reset:p;display:flex;flex-direction:column;gap:6px}
+.passos div{counter-increment:p;font-size:12px;display:flex;gap:8px;align-items:flex-start}
+.passos div::before{content:counter(p);min-width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(2,132,199,.3);font-size:11px;font-weight:700}
+.passos div.feito::before{content:'✓';background:rgba(74,222,128,.3)}
+.ajuda{background:rgba(224,247,255,.96);color:#062233;z-index:20;line-height:1.4}
+.ajuda::before{background:#0369a1;color:#fff}
+.ajuda b{color:#0369a1}
+.status .s-ok{color:#86efac}.status .s-av{color:#fde68a}
+.selo{bottom:32px}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(125,211,252,.12);color:#bae6fd;font-family:var(--mono)}
+.tag.m15{background:rgba(167,139,250,.18);color:#ddd6fe}.tag.m16{background:rgba(45,212,191,.16);color:#99f6e4}.tag.fis{background:rgba(2,132,199,.22)}
+.escala{height:9px;border-radius:3px;background:linear-gradient(90deg,#440154,#482878,#3e4989,#31688e,#26828e,#1f9e89,#35b779,#6ece58,#b5de2b,#fde725)}
+.escala.civ{background:linear-gradient(90deg,#00204d,#00346e,#39486c,#575c6d,#717178,#8a8779,#a69d75,#c4b56b,#e4cf59,#fdea45)}
+.status{gap:14px;font-size:11px;white-space:nowrap;overflow:hidden}.status span{white-space:nowrap}
+.pill{white-space:nowrap}
+.painel h3{white-space:nowrap}
+.lista-v .it{grid-template-columns:30px 1fr 50px 10px;padding:2px 4px}
+.lista-v .it>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tela-vista.peq canvas{margin:24px auto 0}
+td.num,td:first-child{white-space:nowrap}
