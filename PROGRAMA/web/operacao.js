@@ -29,10 +29,11 @@ export function ply(s){
 
 import {analisarVincos} from './vincos.js';
 import {superficieProjetada} from './superficie-projetada.js';
+import {associarResposta} from './resposta-frequencia.js';
 import {analisarVibracao} from './vibracao.js';
 import {refinarVolume} from './refinamento.js';
 import {malhaCandidata} from './malha-candidata.js';
-export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false,projecao=null,refinamento=null,vibracao=null}={}){
+export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},historico=[],id='volume',gerarMalha=false,projecao=null,refinamento=null,vibracao=null,respostaFrequencia=null}={}){
  if((alvos===undefined)===(leituras===undefined))throw RangeError('Escolha simulação ou importação');
  const plano=planejar(config),voxels=grade({lado:plano.lado,altura:plano.altura,passo});
  const dados=alvos!==undefined?simularAlvos(plano,alvos):leituras;
@@ -40,6 +41,8 @@ export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},histor
  const resultado=avaliar(plano,dados,voxels,opcoes);
  const registro={...resultado,geometria:{lado:plano.lado,altura:plano.altura,sensores:plano.sensores,temperatura:plano.temperatura,passo_solicitado_mm:passo},leituras:dados};
  if(vibracao!==null){if(vibracao.origem!==resultado.origem)throw RangeError('Origem vibracional incompatível');const analise=analisarVibracao(vibracao.amostras,{taxaHz:vibracao.taxaHz});registro.vibracao={origem:vibracao.origem,amostras:[...vibracao.amostras],taxaHz:vibracao.taxaHz,analise};}
+ const resposta=respostaFrequencia===null?null:associarResposta(resultado,respostaFrequencia,{id});
+ if(resposta)registro.respostaFrequencia=resposta;
  const dimensoes={lado:plano.lado,altura:plano.altura,passo};
  const refinado=refinamento===null?null:refinarVolume(plano,dados,resultado,{...refinamento,passo,opcoes});
  if(refinado)registro.refinado=refinado;
@@ -47,7 +50,7 @@ export function operarVolume({config={},passo=10,alvos,leituras,opcoes={},histor
  if(malha){malha.vincos=analisarVincos(malha);registro.malha=malha;}
  const malhaRefinada=gerarMalha&&refinado?(projecao===null?malhaCandidata(refinado,{...dimensoes,divisoes:refinado.refinamento.divisoes}):superficieProjetada(refinado,{...projecao,...dimensoes,divisoes:refinado.refinamento.divisoes})):null;
  if(malhaRefinada){malhaRefinada.vincos=analisarVincos(malhaRefinada);registro.malhaRefinada=malhaRefinada;}
- return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados,...(malha?{malha}:{}),...(refinado?{refinado}:{}),...(malhaRefinada?{malhaRefinada}:{})};
+ return {plano,resultado,historico:registrarEtapa(historico,{id,resultado:registro}),leituras:dados,...(malha?{malha}:{}),...(refinado?{refinado}:{}),...(malhaRefinada?{malhaRefinada}:{}),...(resposta?{respostaFrequencia:resposta}:{})};
 }
 
 export {auditarMalha,compararAmostras,verificarVolume,contatosMalha} from './qualidade-geometrica.js';
@@ -61,3 +64,5 @@ export {superficieProjetada};
 export {refinarVolume};
 
 export {analisarVibracao,compararVibracao} from './vibracao.js';
+
+export {respostaFrequencia,associarResposta} from './resposta-frequencia.js';
