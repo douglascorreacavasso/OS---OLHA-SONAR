@@ -7,9 +7,9 @@ export function ingerir(s,linha,parser,calibracao=null,corrigir=null){
  const q=parser(linha);
  if(!q||q.seq<=s.ultimo||Boolean(q.env)!==(s.perfil==='E1')){s.rejeitados++;return false;}
  if(s.quadros.length>=100000)throw new RangeError('Limite da sessão');
+ const d=q.dist===-1?null:calibracao?corrigir(q.dist,calibracao):q.dist;
  if(s.ultimo>=0)s.perdas+=q.seq-s.ultimo-1;
  s.ultimo=q.seq;s.quadros.push({linha,...q});
- const d=q.dist===-1?null:calibracao?corrigir(q.dist,calibracao):q.dist;
  if(d!==null&&Number.isFinite(d)&&d>=0&&d<=s.alcance_mm){
  const a=q.pan*Math.PI/180;
  s.pontos.push({seq:q.seq,x:-d*Math.cos(a),y:d*Math.sin(a),z:0,dist_mm:d,estado:'hipotese',origem:s.origem,tilt_informado:q.tilt});
