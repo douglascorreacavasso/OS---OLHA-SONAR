@@ -94,9 +94,18 @@ export function pulso(cena, panDeg, {erros = ERROS_PADRAO, feixe = 15, alcance =
 
 /** Varredura inteira em linhas do protocolo: OS,seq,pan,tilt,tempC,dist[,E,env hex] */
 export function varredura(cena, {de = 0, ate = 180, passo = 2, tilt = 0, equip = 'E0', semente = 1, erros = ERROS_PADRAO, seq0 = 0} = {}) {
+  // Evita travamento por passo zero/negativo ou volume excessivo.
+  if (![de, ate, passo, tilt, semente].every(Number.isFinite) ||
+      de < 0 || ate > 180 || de > ate || passo <= 0 ||
+      tilt < -180 || tilt > 180 || !Number.isSafeInteger(seq0) || seq0 < 0 ||
+      !['E0', 'E1'].includes(equip)) throw new RangeError('Parâmetros de varredura inválidos');
+  const total = Math.floor((ate - de) / passo + 1e-10) + 1;
+  if (total > 10001 || !Number.isSafeInteger(seq0 + total - 1))
+    throw new RangeError('Varredura excede o limite de amostras ou sequência');
   const S = superficies(cena), linhas = [];
   let seq = seq0;
-  for (let p = de; p <= ate; p += passo) {
+  for (let i = 0; i < total; i++) {
+    const p = Math.min(ate, de + i * passo);
     const q = pulso(cena, p, {erros, semente, S});
     let l = `OS,${seq++},${p},${tilt},${erros.temp_c.toFixed(1)},${q.dist}`;
     if (equip === 'E1') l += ',E,' + q.env.map(v => v.toString(16).padStart(2, '0')).join('');
@@ -105,10 +114,22 @@ export function varredura(cena, {de = 0, ate = 180, passo = 2, tilt = 0, equip =
   return linhas;
 }
 
+/** Validação estrita do protocolo legado OS; retorno null para quadros inválidos.
+ * E0: distância; E1: envelope de 64 bytes. Não confundir ausência de eco (-1) com zero.
+ */
 export function lerLinha(l) {
+  if (typeof l !== 'string' || l.length > 512) return null;
   const p = l.trim().split(',');
-  if (p[0] !== 'OS' || p.length < 6) return null;
+  if (p[0] !== 'OS' || ![6, 8].includes(p.length)) return null;
+  if (!/^\d+$/.test(p[1]) ||
+      !p.slice(2, 6).every(v => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v))) return null;
   const o = {seq: +p[1], pan: +p[2], tilt: +p[3], temp: +p[4], dist: +p[5]};
-  if (p[6] === 'E' && p[7]) o.env = p[7].match(/../g).map(h => parseInt(h, 16));
+  if (!Number.isSafeInteger(o.seq) || !Object.values(o).every(Number.isFinite) ||
+      o.pan < 0 || o.pan > 180 || Math.abs(o.tilt) > 180 ||
+      (o.dist < 0 && o.dist !== -1)) return null;
+  if (p.length === 8) {
+    if (p[6] !== 'E' || !/^[0-9a-fA-F]{128}$/.test(p[7])) return null;
+    o.env = p[7].match(/../g).map(h => parseInt(h, 16));
+  }
   return o;
 }
