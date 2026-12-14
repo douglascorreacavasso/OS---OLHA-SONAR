@@ -71,3 +71,15 @@ export {analisarVibracao,compararVibracao} from './vibracao.js';
 export {respostaFrequencia,associarResposta} from './resposta-frequencia.js';
 
 export {calibrarRelogio,corrigirTempo,avaliarSincronismo} from './sincronismo.js';
+
+import {fundirFrequencias} from './fusao.js';
+// Processa leituras separadas por frequência sem repetir a mesma leitura em bandas diferentes.
+export function operarMultifrequencia({id,config={},passo=10,bandas,opcoes={},minFrequencias=2}={}){
+ if(!Array.isArray(bandas)||bandas.length<2||bandas.length>32||typeof id!=='string'||!id.trim()||new Set(bandas.map(b=>b?.hz)).size!==bandas.length)throw RangeError('Bandas inválidas');
+ if(bandas.some(b=>!b||b.id!==id||!Number.isFinite(b.hz)||b.hz<=0||!Array.isArray(b.leituras)||!b.leituras.length||b.leituras.some(l=>l?.frequencia_hz!==b.hz||l?.aquisicao_id!==id)))throw RangeError('Proveniência de frequência inválida');
+ const plano=planejar({...config,frequencias:bandas.map(b=>b.hz)}),voxels=grade({lado:plano.lado,altura:plano.altura,passo});
+ if(voxels.length*bandas.length>1000000)throw RangeError('Limite de volumes');
+ const volumes=bandas.map(b=>({id,hz:b.hz,resultado:avaliar(plano,b.leituras,voxels,opcoes)}));
+ return {plano,volumes,fusao:fundirFrequencias(volumes,{id,minFrequencias}),leituras:bandas};
+}
+export {fundirFrequencias};
