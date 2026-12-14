@@ -1,0 +1,3 @@
+import * as m from '../PROGRAMA/web/filtro-fundo.js';
+export function bateria(m,n=100000){const c=[0,0,0,0,0];for(let i=0;i<n;i++){const k=i%5,t=.001+(i%101)*.00001,base={tx:'N',rx:'S',origem:'simulado',frequencia_hz:40000},a=[{...base,ecos:[t,t+.0001]}],b=[{...base,ecos:[t+.000001]}];if(k===2)b[0].tx='L';if(k===3)b[0].frequencia_hz=50000;if(k===4)b.push({...b[0]});let ok=false;try{const x=m.filtrarFundo(a,b,{modo:k===1?'excluir':'marcar'});ok=k<3&&x.coincidencias===(k===2?0:1)&&x.leituras[0].ecos.length===(k===1?1:2)&&a[0].ecos.length===2&&x.semReferencia===(k===2?1:0);}catch(e){ok=k>=3&&e instanceof RangeError;}if(!ok)throw Error('Falha '+i);c[k]++;}return c;}
+console.log(bateria(m));
