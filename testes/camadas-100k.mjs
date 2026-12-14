@@ -1,0 +1,3 @@
+import * as m from '../PROGRAMA/web/camadas.js';
+export function bateria(m,n=100000){const counts=[0,0,0,0,0];for(let i=0;i<n;i++){const k=i%5,s=1+(i%31)/10,lado=4*s,ds=lado/Math.ceil(lado/s),pt=z=>({p:[-.5,-.5,z-1.5].map(x=>x*ds),estado:'hipotese',geometria_3d:true});const pontos=[pt(0),pt(k===0?1:3)];if(k===2)pontos[1].estado='desconhecido';if(k===3)pontos[1]=pt(0);if(k===4)pontos[1].geometria_3d=false;let ok=false;try{const q=m.investigarCamadas({pontos,fatos:[],validacao_fisica:false},{lado,altura:lado,passo:s});ok=k!==3&&q.colunas[0].faixas.length===(k===1?2:1)&&q.camadas_fisicas===null&&q.fatos.length===0;}catch(e){ok=k===3&&e instanceof RangeError;}if(!ok)throw Error('Falha '+i);counts[k]++;}return counts;}
+console.log(bateria(m));
